@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Притяжательные местоимения</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f2f7ff;
+  text-align: center;
+  padding: 20px;
+}
+
+h1 {
+  color: #2a4d9b;
+}
+
+#card {
+  background: white;
+  max-width: 520px;
+  margin: auto;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+#timer {
+  font-size: 22px;
+  font-weight: bold;
+  color: #d9534f;
+  margin-bottom: 10px;
+}
+
+button {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  padding: 12px;
+  font-size: 18px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #dde7ff;
+}
+
+#result {
+  font-size: 20px;
+  margin-top: 10px;
+}
+
+#score {
+  margin-top: 15px;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎓 Онлайн-ойын</h1>
+<h2>Мой • Твой • Свой • Наш • Ваш</h2>
+
+<div id="card">
+  <div id="timer">⏱ 15</div>
+  <p id="question"></p>
+  <div id="answers"></div>
+  <p id="result"></p>
+  <p id="score"></p>
+</div>
+
+<script>
+const questions = [
+  { q: "Это ___ дом.", answers: ["мой","твой","наш"], correct: "мой" },
+  { q: "Где ___ тетрадь? (ты)", answers: ["моя","твоя","ваша"], correct: "твоя" },
+  { q: "Он взял ___ портфель.", answers: ["его","свой","наш"], correct: "свой" },
+  { q: "Мы любим ___ школу.", answers: ["наш","нашу","вашу"], correct: "нашу" },
+  { q: "Спасибо за ___ помощь.", answers: ["вашу","нашу","его"], correct: "вашу" }
+];
+
+let index = 0;
+let score = 0;
+let time = 15;
+let timerInterval;
+
+function startTimer() {
+  clearInterval(timerInterval);
+  time = 15;
+  document.getElementById("timer").innerText = "⏱ " + time;
+
+  timerInterval = setInterval(() => {
+    time--;
+    document.getElementById("timer").innerText = "⏱ " + time;
+
+    if (time === 0) {
+      clearInterval(timerInterval);
+      document.getElementById("result").innerText =
+        "⏰ Уақыт бітті!";
+      index++;
+      setTimeout(showQuestion, 1000);
+    }
+  }, 1000);
+}
+
+function showQuestion() {
+  if (index >= questions.length) {
+    document.getElementById("question").innerText =
+      "🎉 Ойын аяқталды!";
+    document.getElementById("answers").innerHTML = "";
+    document.getElementById("timer").innerText = "";
+    document.getElementById("score").innerText =
+      "Қорытынды ұпай: " + score + " / " + questions.length;
+    return;
+  }
+
+  document.getElementById("result").innerText = "";
+  document.getElementById("score").innerText =
+    "Ұпай: " + score + " / " + questions.length;
+
+  const q = questions[index];
+  document.getElementById("question").innerText = q.q;
+
+  const answersDiv = document.getElementById("answers");
+  answersDiv.innerHTML = "";
+
+  q.answers.forEach(a => {
+    const btn = document.createElement("button");
+    btn.innerText = a;
+    btn.onclick = () => checkAnswer(a);
+    answersDiv.appendChild(btn);
+  });
+
+  startTimer();
+}
+
+function checkAnswer(answer) {
+  clearInterval(timerInterval);
+
+  if (answer === questions[index].correct) {
+    document.getElementById("result").innerText = "✅ Дұрыс!";
+    score++;
+  } else {
+    document.getElementById("result").innerText =
+      "❌ Қате. Дұрысы: " + questions[index].correct;
+  }
+
+  index++;
+  setTimeout(showQuestion, 1200);
+}
+
+showQuestion();
+</script>
+
+</body>
+</html>
